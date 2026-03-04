@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fast weather. No fluff.">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FastWeather">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <title>FastWeather</title>
+</head>
+<body>
+  <div id="app">
+
+    <header id="header">
+      <button id="location-btn" class="location-btn" aria-label="Change location">
+        <span>📍</span>
+        <span id="location-name">Locating…</span>
+      </button>
+      <div class="header-actions">
+        <button id="theme-btn" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">🌗</button>
+        <button id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <main id="main">
+
+      <!-- Loading -->
+      <div id="loading" class="loading">
+        <span aria-hidden="true">⛅</span>
+        <p>Fetching weather…</p>
+      </div>
+
+      <!-- Weather -->
+      <div id="weather" class="hidden">
+
+        <section id="current" class="current" aria-label="Current conditions">
+          <div class="current-primary">
+            <span id="current-emoji" class="condition-emoji" aria-hidden="true">⛅</span>
+            <span id="current-temp" class="temp-big">--°</span>
+          </div>
+          <div id="current-condition" class="condition-label">--</div>
+          <div id="current-details" class="current-details">
+            <span id="current-feels" class="detail">Feels --°</span>
+            <span id="current-precip" class="detail">💧 --%</span>
+            <span id="current-wind" class="detail">💨 --</span>
+            <span id="current-humidity" class="detail hidden">💦 --%</span>
+          </div>
+          <div class="hilo">
+            <span>↑ <span id="today-high">--</span>°</span>
+            <span>↓ <span id="today-low">--</span>°</span>
+          </div>
+        </section>
+
+        <!-- Hourly -->
+        <section id="hourly-section" class="forecast-section hidden" aria-label="Hourly forecast">
+          <h2 class="section-label">Next 24 hours</h2>
+          <div id="hourly" class="hourly-scroll" role="list"></div>
+        </section>
+
+        <!-- 10-day -->
+        <section id="daily-section" class="forecast-section hidden" aria-label="10-day forecast">
+          <h2 class="section-label">10-day forecast</h2>
+          <div id="daily" class="daily-list" role="list"></div>
+        </section>
+
+      </div>
+
+      <!-- Error -->
+      <div id="error" class="error hidden" role="alert">
+        <p>⚠ Could not load weather.</p>
+        <button id="retry-btn" class="btn">Try again</button>
+      </div>
+
+    </main>
+
+    <!-- Settings panel (bottom sheet) -->
+    <div id="settings-overlay" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-label="Settings">
+      <div id="settings-panel" class="settings-panel">
+        <div class="settings-header">
+          <span>Settings</span>
+          <button id="settings-close" class="icon-btn" aria-label="Close settings">✕</button>
+        </div>
+
+        <div class="setting-row">
+          <span>Units</span>
+          <div class="toggle-group" role="group" aria-label="Temperature units">
+            <button class="toggle-btn" data-pref="units" data-val="imperial">°F / mph</button>
+            <button class="toggle-btn" data-pref="units" data-val="metric">°C / km/h</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span>Theme</span>
+          <div class="toggle-group" role="group" aria-label="Theme">
+            <button class="toggle-btn" data-pref="theme" data-val="auto">Auto</button>
+            <button class="toggle-btn" data-pref="theme" data-val="dark">Dark</button>
+            <button class="toggle-btn" data-pref="theme" data-val="light">Light</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span>View</span>
+          <div class="toggle-group" role="group" aria-label="View mode">
+            <button class="toggle-btn" data-pref="view" data-val="minimal">Min</button>
+            <button class="toggle-btn" data-pref="view" data-val="standard">Std</button>
+            <button class="toggle-btn" data-pref="view" data-val="extended">+10d</button>
+            <button class="toggle-btn" data-pref="view" data-val="hourly">24h</button>
+            <button class="toggle-btn" data-pref="view" data-val="full">All</button>
+          </div>
+        </div>
+
+        <div class="setting-row setting-row--column">
+          <span>Show</span>
+          <div class="checkbox-group">
+            <label><input type="checkbox" data-show="feelsLike"> Feels like</label>
+            <label><input type="checkbox" data-show="wind"> Wind</label>
+            <label><input type="checkbox" data-show="humidity"> Humidity</label>
+            <label><input type="checkbox" data-show="precipChance"> Precip %</label>
+          </div>
+        </div>
+
+        <div class="setting-row setting-row--column">
+          <span>Location</span>
+          <div class="location-input-group">
+            <input type="text" id="location-input" placeholder="City or zip code" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button id="location-search" class="btn-sm">Go</button>
+          </div>
+          <div id="settings-status" class="settings-status" role="status" aria-live="polite"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer id="footer">
+      <span id="updated-at"></span>
+      <span id="data-source"></span>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
