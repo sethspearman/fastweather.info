@@ -2,7 +2,11 @@
   "permissions": {
     "allow": [
       "Bash(dir:*)",
-      "Bash(start:*)"
+      "Bash(start:*)",
+      "Bash(gh auth:*)",
+      "Bash(where gh:*)",
+      "Bash(cmd:*)",
+      "Bash(powershell:*)"
     ]
   }
 }
