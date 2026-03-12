@@ -226,8 +226,9 @@ function _normalize(d, prefs) {
     };
   });
 
-  // Hourly: start from current hour
-  const curHourStr = now.toISOString().slice(0, 13);
+  // Hourly: start from current hour (use local time to match Open-Meteo's timezone=auto)
+  const pad = n => String(n).padStart(2, '0');
+  const curHourStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}`;
   let hStart = d.hourly.time.findIndex(t => t.startsWith(curHourStr));
   if (hStart < 0) hStart = 0;
   const hourly = d.hourly.time.slice(hStart, hStart + 24).map((t, i) => {
